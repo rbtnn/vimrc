@@ -107,6 +107,7 @@ endif
 let g:vim_indent_cont = &g:shiftwidth
 let g:netrw_menu = 0
 let g:molder_show_hidden = 1
+let g:lightline = { 'colorscheme': 'wombat', }
 
 augroup vimrc
   autocmd!
@@ -124,10 +125,7 @@ if has('vim_starting')
   filetype plugin indent on
   syntax enable
   packloadall
-  try
-    colorscheme habamax
-  catch
-  endtry
+  silent! colorscheme habamax
 endif
 
 function! s:vimrc_init() abort
@@ -159,13 +157,6 @@ function! s:vimrc_init() abort
   cnoremap         <C-e>    <end>
   cnoremap         <C-a>    <home>
 
-  " Windows OS treats Ctrl-v as Paste.
-  nnoremap         V        <C-v>
-
-  if s:is_windowsterminal
-    command! SendWinClipboard  :call system('/mnt/c/Windows/System32/clip.exe', @")
-  endif
-
   nnoremap <silent><C-j>    <Cmd>tabnext<cr>
   nnoremap <silent><C-k>    <Cmd>tabprevious<cr>
   tnoremap <silent><C-j>    <Cmd>tabnext<cr>
@@ -174,12 +165,20 @@ function! s:vimrc_init() abort
   nnoremap <silent><C-p>    <Cmd>cprevious<cr>zz
   nnoremap <silent><C-n>    <Cmd>cnext<cr>zz
 
+  if get(g:, 'loaded_operator_flashy', v:false)
+    map              y        <Plug>(operator-flashy)
+    nmap             Y        <Plug>(operator-flashy)$
+  else
+    nnoremap         Y        y$
+  endif
+
   if get(g:, 'loaded_operator_replace', v:false)
     nmap     <silent>x        <Plug>(operator-replace)
   endif
 
   if get(g:, 'loaded_gitdiff', v:false)
-    nnoremap s                <Cmd>GitUnifiedDiff<cr>
+    nnoremap s                       <Cmd>GitUnifiedDiff<cr>
+    command! -nargs=1 GitGrep        :call gitdiff#grep#exec(<q-args>)
   endif
 
   command! -nargs=0 SetupPlugins :call s:vimrc_setup_plugins()
@@ -187,6 +186,7 @@ endfunction
 
 function! s:vimrc_setup_plugins() abort
   call s:vimrc_git_clone_or_pull('haya14busa', 'vim-operator-flashy')
+  call s:vimrc_git_clone_or_pull('itchyny', 'lightline.vim')
   call s:vimrc_git_clone_or_pull('kana', 'vim-operator-replace')
   call s:vimrc_git_clone_or_pull('kana', 'vim-operator-user')
   call s:vimrc_git_clone_or_pull('mattn', 'vim-molder')
