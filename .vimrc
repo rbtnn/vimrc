@@ -2,6 +2,12 @@ set makeencoding=char
 scriptencoding utf-8
 
 let $VIMRC_VIM = expand(expand('<sfile>:h') .. '/.vim')
+if !exists('s:is_windowsterminal')
+  let s:is_windowsterminal = v:false
+  if filereadable('/proc/version')
+    let s:is_windowsterminal = !empty(matchstr(readfile('/proc/version')[0], 'microsoft.*-WSL'))
+  endif
+endif
 
 language messages C
 
