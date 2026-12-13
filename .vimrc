@@ -30,6 +30,7 @@ set list listchars=tab:-->
 set nobackup
 set noswapfile
 set nowrap
+set pumheight=10
 set tags=./tags;
 set termguicolors
 set wildmenu
